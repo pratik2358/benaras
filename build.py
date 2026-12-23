@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build the gallery from ../exports.
+"""Build the gallery.
 
 Run:  python3 build.py
-Resizes every JPG in ../exports (minus exclude.txt) into photos/ and thumbs/,
+Publishes every JPG in ../site_photos, plus the original batch from ../exports that is
+already on the site (minus exclude.txt). Resizes into photos/ and thumbs/,
 strips metadata (incl. GPS), and writes photos.json. Already-built images are skipped.
 """
 import json, os, sys
@@ -10,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT.parent / "exports"
+SRCS = [ROOT.parent / "site_photos", ROOT.parent / "exports"]
 FULL, THUMB = ROOT / "photos", ROOT / "thumbs"
 FULL_PX, THUMB_PX = 2400, 900
 
@@ -32,7 +33,18 @@ def main():
     excl = {l.strip() for l in (ROOT / "exclude.txt").read_text().splitlines()
             if l.strip() and not l.startswith("#")}
     FULL.mkdir(exist_ok=True); THUMB.mkdir(exist_ok=True)
-    srcs = sorted(p for p in SRC.iterdir() if p.suffix.lower() in (".jpg", ".jpeg") and p.name not in excl)
+    # site_photos/ is the curated folder: everything in it is published.
+    # exports/ is the original batch: only photos already on the site are kept from it,
+    # so new exports don't go live until they are copied into site_photos/.
+    published = {e["f"] for e in json.loads((ROOT / "photos.json").read_text())} if (ROOT / "photos.json").exists() else set()
+    picked = {}
+    for d in SRCS:
+        if not d.is_dir(): continue
+        for p in d.iterdir():
+            if p.suffix.lower() not in (".jpg", ".jpeg") or p.name in excl: continue
+            if d.name == "exports" and p.stem.lower() + ".jpg" not in published: continue
+            picked.setdefault(p.stem.lower(), p)
+    srcs = sorted(picked.values(), key=lambda p: p.name.lower())
     keep, out = set(), []
     for p in srcs:
         name = p.stem.lower() + ".jpg"; keep.add(name)
