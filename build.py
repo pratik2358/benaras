@@ -14,14 +14,17 @@ ROOT = Path(__file__).resolve().parent
 SRCS = [ROOT.parent / "site_photos", ROOT.parent / "exports"]
 FULL, THUMB = ROOT / "photos", ROOT / "thumbs"
 FULL_PX, THUMB_PX = 2400, 900
+# Manual lenses the camera can't read: filename stem -> real focal length (mm)
+FOCAL_FIX = {"DSCF7710_1": 100}  # Nikon 100mm f/2.8 on adapter
 
-def exif_info(im):
+def exif_info(im, focal=None):
     ex = im.getexif()
     sub = ex.get_ifd(0x8769)
     def r(v):
         try: return float(v)
         except Exception: return None
     t = r(sub.get(0x829A)); f = r(sub.get(0x829D)); fl = r(sub.get(0x920A)); iso = sub.get(0x8827)
+    fl = focal or fl
     parts = []
     if fl: parts.append(f"{fl:g}mm")
     if f: parts.append(f"f/{f:g}")
@@ -50,7 +53,7 @@ def main():
         name = p.stem.lower() + ".jpg"; keep.add(name)
         full, thumb = FULL / name, THUMB / name
         with Image.open(p) as im:
-            info = exif_info(im)
+            info = exif_info(im, FOCAL_FIX.get(p.stem))
             if not (full.exists() and thumb.exists() and full.stat().st_mtime >= p.stat().st_mtime):
                 im = ImageOps.exif_transpose(im).convert("RGB")
                 big = im.copy(); big.thumbnail((FULL_PX, FULL_PX), Image.LANCZOS)
