@@ -1,0 +1,5 @@
+# One filename per line. These photos in ../exports are left off the site.
+# Moon series: kept DSCF7636_1 and DSCF7644_1; these were near-duplicates.
+DSCF7635_1.jpg
+DSCF7640_1.jpg
+DSCF7643_1.jpg
