@@ -9,3 +9,8 @@ Photo gallery. Live via GitHub Pages.
 3. Commit and push.
 
 To hide a photo, add its filename to `exclude.txt` and rebuild.
+
+## Sections
+
+`sections.json` sets the sections, their order, and which photos sit in each. Photos listed under
+`features` are shown full width. New photos not listed there go to the end of the last section.

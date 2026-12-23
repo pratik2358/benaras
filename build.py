@@ -32,6 +32,32 @@ def exif_info(im, focal=None):
     if iso: parts.append(f"ISO {iso}")
     return " · ".join(parts)
 
+def published_names():
+    f = ROOT / "photos.json"
+    if not f.exists(): return set()
+    d = json.loads(f.read_text())
+    if isinstance(d, list): return {e["f"] for e in d}
+    return {e["f"] for sec in d["sections"] for e in sec["items"]}
+
+def group(photos):
+    """Arrange photos into the sections defined in sections.json."""
+    cfg = json.loads((ROOT / "sections.json").read_text())["sections"]
+    by = {p["f"]: p for p in photos}
+    used, secs = set(), []
+    for sec in cfg:
+        feats = {x.lower() + ".jpg" for x in sec.get("features", [])}
+        items = []
+        for x in sec["photos"]:
+            n = x.lower() + ".jpg"
+            if n in by and n not in used:
+                used.add(n); items.append(dict(by[n], feature=n in feats) if n in feats else by[n])
+        secs.append({"title": sec["title"], "note": sec.get("note", ""), "items": items})
+    rest = [p for p in photos if p["f"] not in used]
+    if rest:
+        print("not in sections.json, added to last section:", ", ".join(p["f"] for p in rest))
+        secs[-1]["items"] += rest
+    return {"sections": [s for s in secs if s["items"]]}
+
 def main():
     excl = {l.strip() for l in (ROOT / "exclude.txt").read_text().splitlines()
             if l.strip() and not l.startswith("#")}
@@ -39,7 +65,7 @@ def main():
     # site_photos/ is the curated folder: everything in it is published.
     # exports/ is the original batch: only photos already on the site are kept from it,
     # so new exports don't go live until they are copied into site_photos/.
-    published = {e["f"] for e in json.loads((ROOT / "photos.json").read_text())} if (ROOT / "photos.json").exists() else set()
+    published = published_names()
     picked = {}
     for d in SRCS:
         if not d.is_dir(): continue
@@ -66,7 +92,7 @@ def main():
     for d in (FULL, THUMB):  # drop images whose source was removed or excluded
         for q in d.glob("*.jpg"):
             if q.name not in keep: q.unlink(); print("removed", q.name)
-    (ROOT / "photos.json").write_text(json.dumps(out, separators=(",", ":")))
+    (ROOT / "photos.json").write_text(json.dumps(group(out), separators=(",", ":")))
     print(f"{len(out)} photos")
 
 if __name__ == "__main__":
