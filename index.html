@@ -39,6 +39,9 @@
   .facts { display:grid; grid-template-columns:repeat(4,auto); justify-content:start; gap:12px clamp(28px,5vw,80px);
            margin-top:clamp(56px,9vh,100px); padding-top:22px; border-top:1px solid var(--rule); }
   .facts dd { font:400 clamp(17px,1.4vw,20px)/1.3 var(--serif); margin-top:10px; color:var(--ink); }
+  .facts.by dd { font-size:clamp(22px,2vw,30px); font-weight:300; }
+  .gear { margin:0 0 clamp(40px,7vh,80px); }
+  .gear dd + dd { margin-top:4px; }
   @media (max-width:760px) { .facts { grid-template-columns:repeat(2,auto); row-gap:26px; } }
 
   /* gallery */
@@ -98,17 +101,19 @@
 <section class="hero">
   <h1>Benaras</h1>
   <p class="sub">Ghats, river, and the slow light of Varanasi.</p>
-  <dl class="facts">
-    <div><dt class="label">Photographs</dt><dd id="n">—</dd></div>
+  <dl class="facts by">
+    <div><dt class="label">Photographs by</dt><dd>Pratik Karmakar</dd></div>
     <div><dt class="label">Taken</dt><dd>December 2026</dd></div>
-    <div><dt class="label">Camera</dt><dd>Fujifilm X‑T30 III</dd></div>
-    <div><dt class="label">Lenses</dt><dd>23mm f/1.4 &nbsp;·&nbsp; 35mm f/1.8</dd></div>
   </dl>
 </section>
 
 <main class="grid" id="grid"></main>
 
 <footer>
+  <dl class="facts gear">
+    <div><dt class="label">Camera</dt><dd>Fujifilm X‑T30 III</dd></div>
+    <div><dt class="label">Lenses</dt><dd>Fujifilm 23mm f/1.4</dd><dd>TTArtisan 35mm f/1.8 II</dd><dd>Nikon 100mm f/2.8</dd></div>
+  </dl>
   <div class="sign">
     <p>Photographs by<br><em>Pratik Karmakar</em></p>
     <a class="label top" href="#">Back to top</a>
@@ -202,7 +207,7 @@ lb.addEventListener('touchend', e => {
 });
 
 fetch('photos.json').then(r => r.json()).then(d => {
-  photos = d; $('n').textContent = d.length;
+  photos = d;
   layout(); addEventListener('resize', layout);
 });
 </script>
