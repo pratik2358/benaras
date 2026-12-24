@@ -15,7 +15,7 @@ SRCS = [ROOT.parent / "site_photos", ROOT.parent / "exports"]
 FULL, THUMB = ROOT / "photos", ROOT / "thumbs"
 FULL_PX, THUMB_PX = 2400, 900
 # Manual lenses the camera can't read: filename stem -> real focal length (mm)
-FOCAL_FIX = {"DSCF7710_1": 100}  # Nikon 100mm f/2.8 on adapter
+FOCAL_FIX = {s: 100 for s in ("DSCF7710_1", "DSCF8143_1", "DSCF8149_1", "DSCF8162_1", "DSCF8191_1")}  # Nikon 100mm f/2.8 on adapter
 
 def exif_info(im, focal=None):
     ex = im.getexif()
