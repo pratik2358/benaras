@@ -54,3 +54,12 @@ DSCF7595_1.jpg
 DSCF7605_1.jpg
 DSCF7615_1.jpg
 DSCF7618_1.jpg
+
+# Removed 2026-12-24 (river series)
+DSCF7269_1.jpg
+DSCF7270_1.jpg
+DSCF7320_1.jpg
+DSCF7334_1.jpg
+DSCF7335_1.jpg
+DSCF7340_1.jpg
+DSCF7342_1.jpg
