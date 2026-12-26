@@ -12,8 +12,8 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 SRCS = [ROOT.parent / "site_photos", ROOT.parent / "exports"]
-FULL, THUMB = ROOT / "photos", ROOT / "thumbs"
-FULL_PX, THUMB_PX = 2400, 900
+FULL, MID, THUMB = ROOT / "photos", ROOT / "mid", ROOT / "thumbs"
+FULL_PX, MID_PX, THUMB_PX = 2400, 1600, 900   # mid: what most laptop screens actually need
 # Manual lenses the camera can't read: filename stem -> real focal length (mm)
 FOCAL_FIX = {s: 100 for s in ("DSCF7710_1", "DSCF8143_1", "DSCF8149_1", "DSCF8162_1", "DSCF8191_1")}  # Nikon 100mm f/2.8 on adapter
 
@@ -63,6 +63,20 @@ SIZES = {"full": "(max-width:760px) 92vw, 90vw", "wide": "(max-width:760px) 92vw
          "portrait": "(max-width:760px) 92vw, 50vw", "pair": "(max-width:760px) 92vw, 46vw",
          "asym": "(max-width:760px) 92vw, 58vw"}
 
+def sizes_for(lay, items, i, hero):
+    """The width each photo really shows at (matches selected.html), so browsers fetch the smallest file that's enough."""
+    a = items[i]["w"] / items[i]["h"]; sa = sum(e["w"] / e["h"] for e in items)
+    tall = all(e["h"] > e["w"] for e in items)
+    if hero: w = f"calc((100vh - 250px) * {a:.3f})"
+    elif lay in ("full", "wide"): w = f"min(90vw, calc(84vh * {a:.3f}))"
+    elif lay in ("left", "right"): w = f"min({40 if tall else 64 * .9:.1f}vw, calc(84vh * {a:.3f}))"
+    elif lay == "portrait": w = f"min(50vw, calc(84vh * {a:.3f}))"
+    elif lay == "pair": w = f"calc(min(90vw, calc(84vh * {sa:.3f})) * {a / sa:.3f})"
+    elif lay == "asym": w = "54vw" if i == 0 else f"min(24vw, calc(50vh * {a:.3f}))"
+    else: w = "90vw"
+    mobile = "92vw" if not (lay == "pair" and tall) else f"{92 * a / sa:.0f}vw"
+    return f"(max-width:760px) {mobile}, {w}"
+
 def render_selected(grouped):
     """Write index.html (Selected Work) from selected.html + selected.json, reusing photos/ and thumbs/."""
     from html import escape
@@ -83,22 +97,25 @@ def render_selected(grouped):
         cls = ["row", lay] + (["hero"] if not rows else []) + (["tall"] if tall and lay in ("left", "right", "pair") else []) + (["break"] if row.get("gap") == "break" else [])
         style = f' style="--sa:{sum(e["w"] / e["h"] for e in items):.4f}"' if lay == "pair" else ""
         html = [f'<div class="{" ".join(cls)}"{style}>']
-        for e in items:
+        for ii, e in enumerate(items):
             stem = e["f"][:-4].upper()
+            sz = sizes_for(lay, items, ii, not rows)
             alt = cfg.get("alt", {}).get(stem, f"Benaras, {e['sec']}")
             tw, th = Image.open(THUMB / e["f"]).size
+            mw, mh = Image.open(MID / e["f"]).size
+            srcset = f'thumbs/{e["f"]} {tw}w, mid/{e["f"]} {mw}w, photos/{e["f"]} {e["w"]}w'
             first = k == 0
             load = 'fetchpriority="high"' if first else ('' if k < 3 else 'loading="lazy"')
             with Image.open(THUMB / e["f"]) as t:          # photo's average tone, shown while it loads
                 r_, g_, b_ = t.convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
             tone = f"#{int(r_ * .55):02x}{int(g_ * .55):02x}{int(b_ * .55):02x}"
             html.append(f'  <a class="ph" href="photos/{e["f"]}" data-i="{k}" style="--a:{e["w"] / e["h"]:.4f};--c:{tone}" aria-label="View larger: {escape(alt)}">'
-                        f'<img src="thumbs/{e["f"]}" srcset="thumbs/{e["f"]} {tw}w, photos/{e["f"]} {e["w"]}w" sizes="{SIZES[lay]}" '
+                        f'<img src="thumbs/{e["f"]}" srcset="{srcset}" sizes="{sz}" '
                         f'width="{e["w"]}" height="{e["h"]}" alt="{escape(alt)}" {load} decoding="async"></a>')
             data.append({"f": e["f"], "x": e["x"], "n": e["n"], "sec": e["sec"], "alt": alt})
             if first:
-                preload = (f'<link rel="preload" as="image" href="photos/{e["f"]}" imagesrcset="thumbs/{e["f"]} {tw}w, photos/{e["f"]} {e["w"]}w" '
-                           f'imagesizes="{SIZES[lay]}" fetchpriority="high">')
+                preload = (f'<link rel="preload" as="image" href="mid/{e["f"]}" imagesrcset="{srcset}" '
+                           f'imagesizes="{sz}" fetchpriority="high">')
             k += 1
         html.append("</div>")
         rows.append("\n".join(html))
@@ -119,7 +136,7 @@ def render_selected(grouped):
 def main():
     excl = {l.strip() for l in (ROOT / "exclude.txt").read_text().splitlines()
             if l.strip() and not l.startswith("#")}
-    FULL.mkdir(exist_ok=True); THUMB.mkdir(exist_ok=True)
+    FULL.mkdir(exist_ok=True); MID.mkdir(exist_ok=True); THUMB.mkdir(exist_ok=True)
     # site_photos/ is the curated folder: everything in it is published.
     # exports/ is the original batch: only photos already on the site are kept from it,
     # so new exports don't go live until they are copied into site_photos/.
@@ -145,9 +162,13 @@ def main():
                 sm = im.copy(); sm.thumbnail((THUMB_PX, THUMB_PX), Image.LANCZOS)
                 sm.save(thumb, "JPEG", quality=78, optimize=True, progressive=True)
                 print("built", name)
+            mid = MID / name
+            if not (mid.exists() and mid.stat().st_mtime >= p.stat().st_mtime):
+                m = ImageOps.exif_transpose(im).convert("RGB"); m.thumbnail((MID_PX, MID_PX), Image.LANCZOS)
+                m.save(mid, "JPEG", quality=82, optimize=True, progressive=True)
             w, h = Image.open(full).size
         out.append({"f": name, "w": w, "h": h, "x": info})
-    for d in (FULL, THUMB):  # drop images whose source was removed or excluded
+    for d in (FULL, MID, THUMB):  # drop images whose source was removed or excluded
         for q in d.glob("*.jpg"):
             if q.name not in keep: q.unlink(); print("removed", q.name)
     grouped = group(out)

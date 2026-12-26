@@ -178,11 +178,11 @@ document.querySelectorAll('.ph img').forEach(img => {
   const done = () => img.classList.add('in');
   if (img.complete) done(); else img.addEventListener('load', done);
 });
-// Native lazy-loading waits until a photo is close; start it about three screens ahead instead.
+// Start loading about one screen ahead: early enough to be ready, without crowding out the photo in view.
 if ('IntersectionObserver' in window) {
   const early = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.loading = 'eager'; early.unobserve(e.target); }
-  }), { rootMargin: '300% 0px' });
+  }), { rootMargin: '100% 0px' });
   document.querySelectorAll('.ph img[loading="lazy"]').forEach(img => early.observe(img));
 }
 

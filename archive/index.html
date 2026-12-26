@@ -190,7 +190,7 @@ function figure(p) {
   img.loading = 'lazy'; img.decoding = 'async'; img.alt = `Benaras, ${p.section}, photograph ${p.i + 1}`;
   img.width = p.w; img.height = p.h;
   img.onload = () => { img.classList.add('in'); if (p.feature) fitCaption(fig); };
-  img.src = (p.feature ? '../photos/' : '../thumbs/') + p.f;
+  img.src = (p.feature ? '../mid/' : '../thumbs/') + p.f;
   fr.append(img);
   const cap = document.createElement('figcaption');
   cap.innerHTML = `<span class="n">${pad(p.i + 1)}</span><span class="x">${p.x || ''}</span>`;

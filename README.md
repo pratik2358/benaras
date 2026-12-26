@@ -5,7 +5,7 @@ Photographs by Pratik Karmakar. Live via GitHub Pages.
 - `/` — **Selected Work**: a curated sequence (`index.html`, generated).
 - `/archive/` — **Full Archive**: every photograph in six chapters (`archive/index.html`).
 
-Both pages use the same images in `photos/` (2400px) and `thumbs/` (900px).
+Both pages use the same images: `photos/` (2400px), `mid/` (1600px) and `thumbs/` (900px). Browsers pick the smallest one that is sharp enough for the screen.
 
 ## Adding photos
 
