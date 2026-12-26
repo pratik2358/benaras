@@ -1,5 +1,5 @@
 {
-  "_help": "Selected Work, in order. Each row is a layout: full (large, centred), wide (full width of the page), left / right (single photo set off to one side), portrait (single portrait, centred), pair (side by side, equal height), asym (large photo and a smaller one, offset). 'gap': 'break' adds extra space before a row, to mark a change of movement. Photos are filenames without .jpg. Run build.py after editing.",
+  "_help": "Selected Work, in order. Each row is a layout: full (large, centred), wide (full width of the page), left / right (single photo set off to one side), portrait (single portrait, centred), pair (side by side, equal height), asym (large photo and a smaller one, offset). 'gap': 'break' adds extra space before a row, to mark a change of movement. Photos are filenames without .jpg. Run build.py after editing. 'statement' is the short text at the end; 'contact' takes an email and/or Instagram handle (left empty, no contact links are shown).",
   "rows": [
     {
       "layout": "full",
@@ -180,5 +180,12 @@
     "DSCF8316_1": "An old man at work in a cluttered teal workshop",
     "DSCF8308_1": "A man and a woman talking in a lit café window",
     "DSCF8320_1": "A woman walks down a lit lane past a man resting on a bench"
+  },
+  "statement": [
+    "These photographs were made over a few days in Benaras in December 2026. They follow the city from first light on the ghats, through lanes too narrow for the sun, to the fire and smoke of the Ganga Aarti and the quiet hours after dark. I was drawn less to the spectacle than to what happens around it: a glance, a gesture, the way light finds a face."
+  ],
+  "contact": {
+    "email": "",
+    "instagram": "pkpratik"
   }
 }

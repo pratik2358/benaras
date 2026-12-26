@@ -26,9 +26,10 @@
     --serif:"Cormorant Garamond","Iowan Old Style",Garamond,Georgia,serif;
     --sans:Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;
     --pad:clamp(20px,5vw,80px);
-    --row:clamp(72px,15vh,190px);      /* space between rows */
-    --break:clamp(130px,30vh,340px);   /* space at a change of movement */
-    --h:88vh;                          /* tallest a photo may stand */
+    --row:clamp(52px,11vh,140px);      /* space between rows */
+    --break:clamp(110px,24vh,260px);   /* space at a change of movement */
+    --h:84vh;                          /* tallest a photo may stand */
+    --top:250px;                       /* header + title above the opening photo */
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   html { background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
@@ -44,20 +45,22 @@
   .bar nav { display:flex; gap:28px; }
   .bar nav a { transition:color .3s; } .bar nav a:hover, .bar nav a[aria-current] { color:var(--ink); }
 
-  .intro { padding:clamp(28px,7vh,80px) var(--pad) clamp(32px,6vh,64px); text-align:center; }
-  .intro h1 { font:300 clamp(46px,6.4vw,92px)/.9 var(--serif); letter-spacing:-.02em; }
-  .intro p { font:300 italic clamp(17px,1.5vw,22px)/1.3 var(--serif); color:var(--soft); margin-top:14px; }
+  .intro { padding:clamp(10px,2.6vh,32px) var(--pad) clamp(18px,3.4vh,36px); text-align:center; }
+  .intro h1 { font:300 clamp(40px,4.8vw,72px)/.9 var(--serif); letter-spacing:-.02em; }
+  .intro p { font:300 italic clamp(16px,1.3vw,20px)/1.3 var(--serif); color:var(--soft); margin-top:10px; }
 
   /* ---- the essay ---- */
   .essay { padding:0 var(--pad); max-width:1680px; margin:0 auto; }
   .row { display:flex; gap:clamp(16px,2.6vw,44px); margin-top:var(--row); }
   .row:first-child { margin-top:0; }
   .row.break { margin-top:var(--break); }
-  .ph { display:block; position:relative; aspect-ratio:var(--a); background:#171512; cursor:zoom-in; }
-  .ph img { display:block; width:100%; height:100%; opacity:0; transition:opacity .6s ease; }
+  .ph { display:block; position:relative; aspect-ratio:var(--a); background:var(--c,#171512); cursor:zoom-in; }
+  .ph img { display:block; width:100%; height:100%; opacity:0; transition:opacity .35s ease-out; }
   .ph img.in { opacity:1; }
 
   /* single photos: never taller than --h, never cropped */
+  .hero .ph     { width:min(100%, calc((100vh - var(--top)) * var(--a))) !important; margin:0 auto; }
+  @supports (height:100svh) { .hero .ph { width:min(100%, calc((100svh - var(--top)) * var(--a))) !important; } }
   .full .ph     { width:min(100%, calc(var(--h) * var(--a))); margin:0 auto; }
   .wide .ph     { width:min(100%, calc(var(--h) * var(--a))); margin:0 auto; }
   .left .ph     { width:min(64%, calc(var(--h) * var(--a))); }
@@ -76,15 +79,20 @@
   .asym .ph:last-child  { width:min(27%, calc(var(--h) * .6 * var(--a))); margin-bottom:clamp(24px,7vh,90px); }
 
   .end { text-align:center; padding:var(--break) var(--pad) 0; }
+  .statement { max-width:31em; margin:0 auto clamp(40px,7vh,72px); font:300 clamp(18px,1.45vw,21px)/1.6 var(--serif); color:var(--soft); text-align:left; }
+  .end .statement p { font:inherit; color:inherit; }
+  .contact { margin-top:22px; display:flex; justify-content:center; gap:26px; }
+  .contact a { border-bottom:1px solid transparent; padding-bottom:3px; transition:color .3s, border-color .3s; }
+  .contact a:hover { color:var(--ink); border-color:var(--faint); }
   .end p { font:300 italic clamp(19px,1.6vw,24px)/1.4 var(--serif); color:var(--soft); }
   .end .by { font:400 clamp(17px,1.3vw,20px)/1.4 var(--serif); color:var(--ink); font-style:normal; margin-top:6px; }
   .end .more { display:inline-block; margin-top:clamp(40px,7vh,72px); border-bottom:1px solid var(--faint); padding-bottom:5px; transition:color .3s, border-color .3s; }
   .end .more:hover { color:var(--ink); border-color:var(--ink); }
-  footer { display:flex; justify-content:space-between; padding:clamp(80px,14vh,150px) var(--pad) 36px; color:var(--faint); }
+  footer { display:flex; justify-content:space-between; padding:clamp(64px,11vh,120px) var(--pad) 36px; color:var(--faint); }
   footer a:hover { color:var(--ink); }
 
   @media (max-width:760px) {
-    :root { --row:clamp(56px,10vh,96px); --break:clamp(96px,18vh,160px); --h:80vh; }
+    :root { --row:clamp(44px,8vh,76px); --break:clamp(80px,14vh,130px); --h:78vh; --top:210px; }
     .row, .asym { flex-direction:column; align-items:stretch; }
     .row .ph, .asym .ph:first-child, .asym .ph:last-child,
     .left .ph, .right .ph, .left.tall .ph, .right.tall .ph { width:100%; margin:0; }
@@ -131,86 +139,88 @@
 </section>
 
 <main class="essay" id="essay">
-<div class="row full">
-  <a class="ph" href="photos/dscf7042_1.jpg" data-i="0" style="--a:0.9979" aria-label="View larger: Boats moored along the ghats in morning haze, seen from above"><img src="thumbs/dscf7042_1.jpg" srcset="thumbs/dscf7042_1.jpg 898w, photos/dscf7042_1.jpg 2395w" sizes="(max-width:760px) 92vw, 90vw" width="2395" height="2400" alt="Boats moored along the ghats in morning haze, seen from above" fetchpriority="high" decoding="async"></a>
+<div class="row full hero">
+  <a class="ph" href="photos/dscf7042_1.jpg" data-i="0" style="--a:0.9979;--c:#695f53" aria-label="View larger: Boats moored along the ghats in morning haze, seen from above"><img src="thumbs/dscf7042_1.jpg" srcset="thumbs/dscf7042_1.jpg 898w, photos/dscf7042_1.jpg 2395w" sizes="(max-width:760px) 92vw, 90vw" width="2395" height="2400" alt="Boats moored along the ghats in morning haze, seen from above" fetchpriority="high" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf7140_1.jpg" data-i="1" style="--a:1.5000" aria-label="View larger: A painted face of a sadhu on a ghat wall, pigeons and boats on the river beyond"><img src="thumbs/dscf7140_1.jpg" srcset="thumbs/dscf7140_1.jpg 900w, photos/dscf7140_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A painted face of a sadhu on a ghat wall, pigeons and boats on the river beyond" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7140_1.jpg" data-i="1" style="--a:1.5000;--c:#58524f" aria-label="View larger: A painted face of a sadhu on a ghat wall, pigeons and boats on the river beyond"><img src="thumbs/dscf7140_1.jpg" srcset="thumbs/dscf7140_1.jpg 900w, photos/dscf7140_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A painted face of a sadhu on a ghat wall, pigeons and boats on the river beyond"  decoding="async"></a>
 </div>
 <div class="row pair" style="--sa:2.6543">
-  <a class="ph" href="photos/dscf7383_1.jpg" data-i="2" style="--a:1.2945" aria-label="View larger: A sadhu in orange climbs the ghat steps beneath a painted wall"><img src="thumbs/dscf7383_1.jpg" srcset="thumbs/dscf7383_1.jpg 900w, photos/dscf7383_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1854" alt="A sadhu in orange climbs the ghat steps beneath a painted wall" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf7602_1.jpg" data-i="3" style="--a:1.3598" aria-label="View larger: A man with a walking stick crosses the ghat as bathers pray at the water"><img src="thumbs/dscf7602_1.jpg" srcset="thumbs/dscf7602_1.jpg 900w, photos/dscf7602_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1765" alt="A man with a walking stick crosses the ghat as bathers pray at the water" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7383_1.jpg" data-i="2" style="--a:1.2945;--c:#4a4d54" aria-label="View larger: A sadhu in orange climbs the ghat steps beneath a painted wall"><img src="thumbs/dscf7383_1.jpg" srcset="thumbs/dscf7383_1.jpg 900w, photos/dscf7383_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1854" alt="A sadhu in orange climbs the ghat steps beneath a painted wall"  decoding="async"></a>
+  <a class="ph" href="photos/dscf7602_1.jpg" data-i="3" style="--a:1.3598;--c:#323c3a" aria-label="View larger: A man with a walking stick crosses the ghat as bathers pray at the water"><img src="thumbs/dscf7602_1.jpg" srcset="thumbs/dscf7602_1.jpg 900w, photos/dscf7602_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1765" alt="A man with a walking stick crosses the ghat as bathers pray at the water" loading="lazy" decoding="async"></a>
 </div>
 <div class="row right tall">
-  <a class="ph" href="photos/dscf7246_1.jpg" data-i="4" style="--a:0.7075" aria-label="View larger: A man stands on a teal boat in the fog, the city behind"><img src="thumbs/dscf7246_1.jpg" srcset="thumbs/dscf7246_1.jpg 637w, photos/dscf7246_1.jpg 1698w" sizes="(max-width:760px) 92vw, 62vw" width="1698" height="2400" alt="A man stands on a teal boat in the fog, the city behind" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7246_1.jpg" data-i="4" style="--a:0.7075;--c:#5e6875" aria-label="View larger: A man stands on a teal boat in the fog, the city behind"><img src="thumbs/dscf7246_1.jpg" srcset="thumbs/dscf7246_1.jpg 637w, photos/dscf7246_1.jpg 1698w" sizes="(max-width:760px) 92vw, 62vw" width="1698" height="2400" alt="A man stands on a teal boat in the fog, the city behind" loading="lazy" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf7352_1.jpg" data-i="5" style="--a:1.2862" aria-label="View larger: Gulls circle a crowded boat on grey water"><img src="thumbs/dscf7352_1.jpg" srcset="thumbs/dscf7352_1.jpg 900w, photos/dscf7352_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1866" alt="Gulls circle a crowded boat on grey water" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7352_1.jpg" data-i="5" style="--a:1.2862;--c:#4e5861" aria-label="View larger: Gulls circle a crowded boat on grey water"><img src="thumbs/dscf7352_1.jpg" srcset="thumbs/dscf7352_1.jpg 900w, photos/dscf7352_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1866" alt="Gulls circle a crowded boat on grey water" loading="lazy" decoding="async"></a>
 </div>
 <div class="row left">
-  <a class="ph" href="photos/dscf7550_1.jpg" data-i="6" style="--a:1.5000" aria-label="View larger: A boat moored below an old stone wall, seen from above"><img src="thumbs/dscf7550_1.jpg" srcset="thumbs/dscf7550_1.jpg 900w, photos/dscf7550_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1600" alt="A boat moored below an old stone wall, seen from above" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7550_1.jpg" data-i="6" style="--a:1.5000;--c:#333938" aria-label="View larger: A boat moored below an old stone wall, seen from above"><img src="thumbs/dscf7550_1.jpg" srcset="thumbs/dscf7550_1.jpg 900w, photos/dscf7550_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1600" alt="A boat moored below an old stone wall, seen from above" loading="lazy" decoding="async"></a>
 </div>
 <div class="row asym break">
-  <a class="ph" href="photos/dscf7189_1.jpg" data-i="7" style="--a:1.2973" aria-label="View larger: A woman wrapped in red in a lane; a man leans out of a shop doorway behind her"><img src="thumbs/dscf7189_1.jpg" srcset="thumbs/dscf7189_1.jpg 900w, photos/dscf7189_1.jpg 2400w" sizes="(max-width:760px) 92vw, 58vw" width="2400" height="1850" alt="A woman wrapped in red in a lane; a man leans out of a shop doorway behind her" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf7758_1.jpg" data-i="8" style="--a:0.6667" aria-label="View larger: A man sits beneath hanging copper plates in a narrow lane"><img src="thumbs/dscf7758_1.jpg" srcset="thumbs/dscf7758_1.jpg 600w, photos/dscf7758_1.jpg 1600w" sizes="(max-width:760px) 92vw, 58vw" width="1600" height="2400" alt="A man sits beneath hanging copper plates in a narrow lane" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7189_1.jpg" data-i="7" style="--a:1.2973;--c:#634a41" aria-label="View larger: A woman wrapped in red in a lane; a man leans out of a shop doorway behind her"><img src="thumbs/dscf7189_1.jpg" srcset="thumbs/dscf7189_1.jpg 900w, photos/dscf7189_1.jpg 2400w" sizes="(max-width:760px) 92vw, 58vw" width="2400" height="1850" alt="A woman wrapped in red in a lane; a man leans out of a shop doorway behind her" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7758_1.jpg" data-i="8" style="--a:0.6667;--c:#272221" aria-label="View larger: A man sits beneath hanging copper plates in a narrow lane"><img src="thumbs/dscf7758_1.jpg" srcset="thumbs/dscf7758_1.jpg 600w, photos/dscf7758_1.jpg 1600w" sizes="(max-width:760px) 92vw, 58vw" width="1600" height="2400" alt="A man sits beneath hanging copper plates in a narrow lane" loading="lazy" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf8335_1.jpg" data-i="9" style="--a:1.4303" aria-label="View larger: A figure in white crosses a courtyard of light and shadow"><img src="thumbs/dscf8335_1.jpg" srcset="thumbs/dscf8335_1.jpg 900w, photos/dscf8335_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1678" alt="A figure in white crosses a courtyard of light and shadow" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8335_1.jpg" data-i="9" style="--a:1.4303;--c:#19110d" aria-label="View larger: A figure in white crosses a courtyard of light and shadow"><img src="thumbs/dscf8335_1.jpg" srcset="thumbs/dscf8335_1.jpg 900w, photos/dscf8335_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1678" alt="A figure in white crosses a courtyard of light and shadow" loading="lazy" decoding="async"></a>
 </div>
 <div class="row right">
-  <a class="ph" href="photos/dscf8370_1.jpg" data-i="10" style="--a:1.4879" aria-label="View larger: Young monks in maroon robes against a red wall"><img src="thumbs/dscf8370_1.jpg" srcset="thumbs/dscf8370_1.jpg 900w, photos/dscf8370_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1613" alt="Young monks in maroon robes against a red wall" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8370_1.jpg" data-i="10" style="--a:1.4879;--c:#40221f" aria-label="View larger: Young monks in maroon robes against a red wall"><img src="thumbs/dscf8370_1.jpg" srcset="thumbs/dscf8370_1.jpg 900w, photos/dscf8370_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1613" alt="Young monks in maroon robes against a red wall" loading="lazy" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf7808_1.jpg" data-i="11" style="--a:1.5000" aria-label="View larger: A cook stirs a large pan over open fire"><img src="thumbs/dscf7808_1.jpg" srcset="thumbs/dscf7808_1.jpg 900w, photos/dscf7808_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A cook stirs a large pan over open fire" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7808_1.jpg" data-i="11" style="--a:1.5000;--c:#151618" aria-label="View larger: A cook stirs a large pan over open fire"><img src="thumbs/dscf7808_1.jpg" srcset="thumbs/dscf7808_1.jpg 900w, photos/dscf7808_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A cook stirs a large pan over open fire" loading="lazy" decoding="async"></a>
 </div>
 <div class="row pair" style="--sa:2.1527">
-  <a class="ph" href="photos/dscf7553_1.jpg" data-i="12" style="--a:1.4861" aria-label="View larger: Carved arches and shuttered windows of an old haveli"><img src="thumbs/dscf7553_1.jpg" srcset="thumbs/dscf7553_1.jpg 900w, photos/dscf7553_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1615" alt="Carved arches and shuttered windows of an old haveli" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf7527_1.jpg" data-i="13" style="--a:0.6667" aria-label="View larger: An ornate balcony with patterned light falling inside"><img src="thumbs/dscf7527_1.jpg" srcset="thumbs/dscf7527_1.jpg 600w, photos/dscf7527_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="An ornate balcony with patterned light falling inside" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7553_1.jpg" data-i="12" style="--a:1.4861;--c:#24231f" aria-label="View larger: Carved arches and shuttered windows of an old haveli"><img src="thumbs/dscf7553_1.jpg" srcset="thumbs/dscf7553_1.jpg 900w, photos/dscf7553_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1615" alt="Carved arches and shuttered windows of an old haveli" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7527_1.jpg" data-i="13" style="--a:0.6667;--c:#24221c" aria-label="View larger: An ornate balcony with patterned light falling inside"><img src="thumbs/dscf7527_1.jpg" srcset="thumbs/dscf7527_1.jpg 600w, photos/dscf7527_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="An ornate balcony with patterned light falling inside" loading="lazy" decoding="async"></a>
 </div>
 <div class="row left break">
-  <a class="ph" href="photos/dscf7871_1.jpg" data-i="14" style="--a:1.5000" aria-label="View larger: Brass aarti lamps laid out above moored boats"><img src="thumbs/dscf7871_1.jpg" srcset="thumbs/dscf7871_1.jpg 900w, photos/dscf7871_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1600" alt="Brass aarti lamps laid out above moored boats" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7871_1.jpg" data-i="14" style="--a:1.5000;--c:#33231f" aria-label="View larger: Brass aarti lamps laid out above moored boats"><img src="thumbs/dscf7871_1.jpg" srcset="thumbs/dscf7871_1.jpg 900w, photos/dscf7871_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1600" alt="Brass aarti lamps laid out above moored boats" loading="lazy" decoding="async"></a>
 </div>
 <div class="row portrait">
-  <a class="ph" href="photos/dscf8162_1.jpg" data-i="15" style="--a:0.8121" aria-label="View larger: A priest raises smoking incense during the Ganga Aarti"><img src="thumbs/dscf8162_1.jpg" srcset="thumbs/dscf8162_1.jpg 731w, photos/dscf8162_1.jpg 1949w" sizes="(max-width:760px) 92vw, 50vw" width="1949" height="2400" alt="A priest raises smoking incense during the Ganga Aarti" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8162_1.jpg" data-i="15" style="--a:0.8121;--c:#170c07" aria-label="View larger: A priest raises smoking incense during the Ganga Aarti"><img src="thumbs/dscf8162_1.jpg" srcset="thumbs/dscf8162_1.jpg 731w, photos/dscf8162_1.jpg 1949w" sizes="(max-width:760px) 92vw, 50vw" width="1949" height="2400" alt="A priest raises smoking incense during the Ganga Aarti" loading="lazy" decoding="async"></a>
 </div>
 <div class="row pair" style="--sa:2.1667">
-  <a class="ph" href="photos/dscf8085_1.jpg" data-i="16" style="--a:1.5000" aria-label="View larger: Devotees hold lamps at the river&#x27;s edge at night"><img src="thumbs/dscf8085_1.jpg" srcset="thumbs/dscf8085_1.jpg 900w, photos/dscf8085_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="Devotees hold lamps at the river&#x27;s edge at night" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf8076_1.jpg" data-i="17" style="--a:0.6667" aria-label="View larger: Marigold garlands float on the water before a priest and the crowd"><img src="thumbs/dscf8076_1.jpg" srcset="thumbs/dscf8076_1.jpg 600w, photos/dscf8076_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="Marigold garlands float on the water before a priest and the crowd" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8085_1.jpg" data-i="16" style="--a:1.5000;--c:#130906" aria-label="View larger: Devotees hold lamps at the river&#x27;s edge at night"><img src="thumbs/dscf8085_1.jpg" srcset="thumbs/dscf8085_1.jpg 900w, photos/dscf8085_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="Devotees hold lamps at the river&#x27;s edge at night" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8076_1.jpg" data-i="17" style="--a:0.6667;--c:#1c0f06" aria-label="View larger: Marigold garlands float on the water before a priest and the crowd"><img src="thumbs/dscf8076_1.jpg" srcset="thumbs/dscf8076_1.jpg 600w, photos/dscf8076_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="Marigold garlands float on the water before a priest and the crowd" loading="lazy" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf8239_1.jpg" data-i="18" style="--a:1.5000" aria-label="View larger: A girl carries a basket of lit lamps through the crowd"><img src="thumbs/dscf8239_1.jpg" srcset="thumbs/dscf8239_1.jpg 900w, photos/dscf8239_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A girl carries a basket of lit lamps through the crowd" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8239_1.jpg" data-i="18" style="--a:1.5000;--c:#140e09" aria-label="View larger: A girl carries a basket of lit lamps through the crowd"><img src="thumbs/dscf8239_1.jpg" srcset="thumbs/dscf8239_1.jpg 900w, photos/dscf8239_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A girl carries a basket of lit lamps through the crowd" loading="lazy" decoding="async"></a>
 </div>
 <div class="row pair tall" style="--sa:1.3667">
-  <a class="ph" href="photos/dscf8241_1.jpg" data-i="19" style="--a:0.7000" aria-label="View larger: A woman leans from a boat to set a lamp on the water"><img src="thumbs/dscf8241_1.jpg" srcset="thumbs/dscf8241_1.jpg 630w, photos/dscf8241_1.jpg 1680w" sizes="(max-width:760px) 92vw, 46vw" width="1680" height="2400" alt="A woman leans from a boat to set a lamp on the water" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf7974_1.jpg" data-i="20" style="--a:0.6667" aria-label="View larger: A single lamp of marigolds floats on dark water"><img src="thumbs/dscf7974_1.jpg" srcset="thumbs/dscf7974_1.jpg 600w, photos/dscf7974_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="A single lamp of marigolds floats on dark water" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8241_1.jpg" data-i="19" style="--a:0.7000;--c:#150b08" aria-label="View larger: A woman leans from a boat to set a lamp on the water"><img src="thumbs/dscf8241_1.jpg" srcset="thumbs/dscf8241_1.jpg 630w, photos/dscf8241_1.jpg 1680w" sizes="(max-width:760px) 92vw, 46vw" width="1680" height="2400" alt="A woman leans from a boat to set a lamp on the water" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7974_1.jpg" data-i="20" style="--a:0.6667;--c:#11100d" aria-label="View larger: A single lamp of marigolds floats on dark water"><img src="thumbs/dscf7974_1.jpg" srcset="thumbs/dscf7974_1.jpg 600w, photos/dscf7974_1.jpg 1600w" sizes="(max-width:760px) 92vw, 46vw" width="1600" height="2400" alt="A single lamp of marigolds floats on dark water" loading="lazy" decoding="async"></a>
 </div>
 <div class="row portrait break">
-  <a class="ph" href="photos/dscf7644_1.jpg" data-i="21" style="--a:0.8446" aria-label="View larger: A lit riverboat beneath the moon"><img src="thumbs/dscf7644_1.jpg" srcset="thumbs/dscf7644_1.jpg 760w, photos/dscf7644_1.jpg 2027w" sizes="(max-width:760px) 92vw, 50vw" width="2027" height="2400" alt="A lit riverboat beneath the moon" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7644_1.jpg" data-i="21" style="--a:0.8446;--c:#091112" aria-label="View larger: A lit riverboat beneath the moon"><img src="thumbs/dscf7644_1.jpg" srcset="thumbs/dscf7644_1.jpg 760w, photos/dscf7644_1.jpg 2027w" sizes="(max-width:760px) 92vw, 50vw" width="2027" height="2400" alt="A lit riverboat beneath the moon" loading="lazy" decoding="async"></a>
 </div>
 <div class="row right">
-  <a class="ph" href="photos/dscf7663_1.jpg" data-i="22" style="--a:1.4625" aria-label="View larger: A boat lit by strip lights on a dark bank"><img src="thumbs/dscf7663_1.jpg" srcset="thumbs/dscf7663_1.jpg 900w, photos/dscf7663_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1641" alt="A boat lit by strip lights on a dark bank" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7663_1.jpg" data-i="22" style="--a:1.4625;--c:#050506" aria-label="View larger: A boat lit by strip lights on a dark bank"><img src="thumbs/dscf7663_1.jpg" srcset="thumbs/dscf7663_1.jpg 900w, photos/dscf7663_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1641" alt="A boat lit by strip lights on a dark bank" loading="lazy" decoding="async"></a>
 </div>
 <div class="row portrait">
-  <a class="ph" href="photos/dscf7710_1.jpg" data-i="23" style="--a:0.6667" aria-label="View larger: A sadhu with an ash-covered face in green light"><img src="thumbs/dscf7710_1.jpg" srcset="thumbs/dscf7710_1.jpg 600w, photos/dscf7710_1.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="2400" alt="A sadhu with an ash-covered face in green light" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7710_1.jpg" data-i="23" style="--a:0.6667;--c:#0d0802" aria-label="View larger: A sadhu with an ash-covered face in green light"><img src="thumbs/dscf7710_1.jpg" srcset="thumbs/dscf7710_1.jpg 600w, photos/dscf7710_1.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="2400" alt="A sadhu with an ash-covered face in green light" loading="lazy" decoding="async"></a>
 </div>
 <div class="row wide">
-  <a class="ph" href="photos/dscf7431_1.jpg" data-i="24" style="--a:1.5000" aria-label="View larger: A cow in a wet lane at night under a single streetlight"><img src="thumbs/dscf7431_1.jpg" srcset="thumbs/dscf7431_1.jpg 900w, photos/dscf7431_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A cow in a wet lane at night under a single streetlight" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf7431_1.jpg" data-i="24" style="--a:1.5000;--c:#201c0f" aria-label="View larger: A cow in a wet lane at night under a single streetlight"><img src="thumbs/dscf7431_1.jpg" srcset="thumbs/dscf7431_1.jpg 900w, photos/dscf7431_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A cow in a wet lane at night under a single streetlight" loading="lazy" decoding="async"></a>
 </div>
 <div class="row pair" style="--sa:3.0000">
-  <a class="ph" href="photos/dscf8302_1.jpg" data-i="25" style="--a:1.5000" aria-label="View larger: A young man in a shop of sitars, seen through a doorway"><img src="thumbs/dscf8302_1.jpg" srcset="thumbs/dscf8302_1.jpg 900w, photos/dscf8302_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="A young man in a shop of sitars, seen through a doorway" loading="lazy" decoding="async"></a>
-  <a class="ph" href="photos/dscf8316_1.jpg" data-i="26" style="--a:1.5000" aria-label="View larger: An old man at work in a cluttered teal workshop"><img src="thumbs/dscf8316_1.jpg" srcset="thumbs/dscf8316_1.jpg 900w, photos/dscf8316_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="An old man at work in a cluttered teal workshop" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8302_1.jpg" data-i="25" style="--a:1.5000;--c:#3b2b04" aria-label="View larger: A young man in a shop of sitars, seen through a doorway"><img src="thumbs/dscf8302_1.jpg" srcset="thumbs/dscf8302_1.jpg 900w, photos/dscf8302_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="A young man in a shop of sitars, seen through a doorway" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8316_1.jpg" data-i="26" style="--a:1.5000;--c:#1f281a" aria-label="View larger: An old man at work in a cluttered teal workshop"><img src="thumbs/dscf8316_1.jpg" srcset="thumbs/dscf8316_1.jpg 900w, photos/dscf8316_1.jpg 2400w" sizes="(max-width:760px) 92vw, 46vw" width="2400" height="1600" alt="An old man at work in a cluttered teal workshop" loading="lazy" decoding="async"></a>
 </div>
 <div class="row left">
-  <a class="ph" href="photos/dscf8308_1.jpg" data-i="27" style="--a:1.2980" aria-label="View larger: A man and a woman talking in a lit café window"><img src="thumbs/dscf8308_1.jpg" srcset="thumbs/dscf8308_1.jpg 900w, photos/dscf8308_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1849" alt="A man and a woman talking in a lit café window" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8308_1.jpg" data-i="27" style="--a:1.2980;--c:#3f2506" aria-label="View larger: A man and a woman talking in a lit café window"><img src="thumbs/dscf8308_1.jpg" srcset="thumbs/dscf8308_1.jpg 900w, photos/dscf8308_1.jpg 2400w" sizes="(max-width:760px) 92vw, 62vw" width="2400" height="1849" alt="A man and a woman talking in a lit café window" loading="lazy" decoding="async"></a>
 </div>
 <div class="row full break">
-  <a class="ph" href="photos/dscf8320_1.jpg" data-i="28" style="--a:1.5000" aria-label="View larger: A woman walks down a lit lane past a man resting on a bench"><img src="thumbs/dscf8320_1.jpg" srcset="thumbs/dscf8320_1.jpg 900w, photos/dscf8320_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A woman walks down a lit lane past a man resting on a bench" loading="lazy" decoding="async"></a>
+  <a class="ph" href="photos/dscf8320_1.jpg" data-i="28" style="--a:1.5000;--c:#171106" aria-label="View larger: A woman walks down a lit lane past a man resting on a bench"><img src="thumbs/dscf8320_1.jpg" srcset="thumbs/dscf8320_1.jpg 900w, photos/dscf8320_1.jpg 2400w" sizes="(max-width:760px) 92vw, 90vw" width="2400" height="1600" alt="A woman walks down a lit lane past a man resting on a bench" loading="lazy" decoding="async"></a>
 </div>
 </main>
 
 <section class="end">
+  <div class="statement"><p>These photographs were made over a few days in Benaras in December 2026. They follow the city from first light on the ghats, through lanes too narrow for the sun, to the fire and smoke of the Ganga Aarti and the quiet hours after dark. I was drawn less to the spectacle than to what happens around it: a glance, a gesture, the way light finds a face.</p></div>
   <p>Benaras, December 2026</p>
   <p class="by">Pratik Karmakar</p>
+  <p class="contact"><a class="label" href="https://www.instagram.com/pkpratik/" rel="me noopener">Instagram &nbsp;@pkpratik</a></p>
   <a class="label more" href="archive/">View the full archive</a>
 </section>
 
@@ -242,6 +252,13 @@ document.querySelectorAll('.ph img').forEach(img => {
   const done = () => img.classList.add('in');
   if (img.complete) done(); else img.addEventListener('load', done);
 });
+// Native lazy-loading waits until a photo is close; start it about three screens ahead instead.
+if ('IntersectionObserver' in window) {
+  const early = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.loading = 'eager'; early.unobserve(e.target); }
+  }), { rootMargin: '300% 0px' });
+  document.querySelectorAll('.ph img[loading="lazy"]').forEach(img => early.observe(img));
+}
 
 const lb = $('lb'), lbimg = $('lbimg');
 let idx = 0, opener = null;

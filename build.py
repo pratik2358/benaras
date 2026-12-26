@@ -80,7 +80,7 @@ def render_selected(grouped):
         if not items: continue
         lay = row["layout"]
         tall = all(e["h"] > e["w"] for e in items)
-        cls = ["row", lay] + (["tall"] if tall and lay in ("left", "right", "pair") else []) + (["break"] if row.get("gap") == "break" else [])
+        cls = ["row", lay] + (["hero"] if not rows else []) + (["tall"] if tall and lay in ("left", "right", "pair") else []) + (["break"] if row.get("gap") == "break" else [])
         style = f' style="--sa:{sum(e["w"] / e["h"] for e in items):.4f}"' if lay == "pair" else ""
         html = [f'<div class="{" ".join(cls)}"{style}>']
         for e in items:
@@ -88,8 +88,11 @@ def render_selected(grouped):
             alt = cfg.get("alt", {}).get(stem, f"Benaras, {e['sec']}")
             tw, th = Image.open(THUMB / e["f"]).size
             first = k == 0
-            load = 'fetchpriority="high"' if first else 'loading="lazy"'
-            html.append(f'  <a class="ph" href="photos/{e["f"]}" data-i="{k}" style="--a:{e["w"] / e["h"]:.4f}" aria-label="View larger: {escape(alt)}">'
+            load = 'fetchpriority="high"' if first else ('' if k < 3 else 'loading="lazy"')
+            with Image.open(THUMB / e["f"]) as t:          # photo's average tone, shown while it loads
+                r_, g_, b_ = t.convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
+            tone = f"#{int(r_ * .55):02x}{int(g_ * .55):02x}{int(b_ * .55):02x}"
+            html.append(f'  <a class="ph" href="photos/{e["f"]}" data-i="{k}" style="--a:{e["w"] / e["h"]:.4f};--c:{tone}" aria-label="View larger: {escape(alt)}">'
                         f'<img src="thumbs/{e["f"]}" srcset="thumbs/{e["f"]} {tw}w, photos/{e["f"]} {e["w"]}w" sizes="{SIZES[lay]}" '
                         f'width="{e["w"]}" height="{e["h"]}" alt="{escape(alt)}" {load} decoding="async"></a>')
             data.append({"f": e["f"], "x": e["x"], "n": e["n"], "sec": e["sec"], "alt": alt})
@@ -101,6 +104,14 @@ def render_selected(grouped):
         rows.append("\n".join(html))
     page = (ROOT / "selected.html").read_text()
     page = page.replace("<!--ESSAY-->", "\n".join(rows)).replace("<!--PRELOAD-->", preload)
+    page = page.replace("<!--STATEMENT-->", "".join(f"<p>{escape(x)}</p>" for x in cfg.get("statement", [])))
+    c = cfg.get("contact", {})
+    links = []
+    if c.get("email"): links.append(f'<a class="label" href="mailto:{escape(c["email"])}">Email</a>')
+    if c.get("instagram"):
+        h = c["instagram"].lstrip("@")
+        links.append(f'<a class="label" href="https://www.instagram.com/{escape(h)}/" rel="me noopener">Instagram &nbsp;@{escape(h)}</a>')
+    page = page.replace("<!--CONTACT-->", f'  <p class="contact">{"".join(links)}</p>' if links else "")
     page = page.replace("<!--DATA-->", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     (ROOT / "index.html").write_text(page)
     print(f"Selected Work: {k} photographs")
