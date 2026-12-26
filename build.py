@@ -110,12 +110,11 @@ def render_selected(grouped):
                 r_, g_, b_ = t.convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
             tone = f"#{int(r_ * .55):02x}{int(g_ * .55):02x}{int(b_ * .55):02x}"
             html.append(f'  <a class="ph" href="photos/{e["f"]}" data-i="{k}" style="--a:{e["w"] / e["h"]:.4f};--c:{tone}" aria-label="View larger: {escape(alt)}">'
-                        f'<img src="thumbs/{e["f"]}" srcset="{srcset}" sizes="{sz}" '
+                        f'<img src="thumbs/{e["f"]}" data-srcset="{srcset}" data-sizes="{sz}" '
                         f'width="{e["w"]}" height="{e["h"]}" alt="{escape(alt)}" {load} decoding="async"></a>')
             data.append({"f": e["f"], "x": e["x"], "n": e["n"], "sec": e["sec"], "alt": alt})
             if first:
-                preload = (f'<link rel="preload" as="image" href="mid/{e["f"]}" imagesrcset="{srcset}" '
-                           f'imagesizes="{sz}" fetchpriority="high">')
+                preload = f'<link rel="preload" as="image" href="thumbs/{e["f"]}" fetchpriority="high">'
             k += 1
         html.append("</div>")
         rows.append("\n".join(html))

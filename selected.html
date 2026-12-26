@@ -174,17 +174,22 @@ const P = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 
-document.querySelectorAll('.ph img').forEach(img => {
-  const done = () => img.classList.add('in');
-  if (img.complete) done(); else img.addEventListener('load', done);
-});
-// Start loading about one screen ahead: early enough to be ready, without crowding out the photo in view.
+// Each photo first shows its small preview (like the archive), then swaps in a sharper
+// version sized for the screen. The browser keeps the preview on screen until that arrives.
+const sharpen = img => {
+  if (!img.dataset.srcset) return;
+  img.sizes = img.dataset.sizes; img.srcset = img.dataset.srcset;
+  delete img.dataset.srcset;
+};
+const ready = (img, fn) => img.complete && img.naturalWidth ? fn() : img.addEventListener('load', fn, { once: true });
+const imgs = [...document.querySelectorAll('.ph img')];
+imgs.forEach(img => ready(img, () => img.classList.add('in')));
 if ('IntersectionObserver' in window) {
-  const early = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.loading = 'eager'; early.unobserve(e.target); }
-  }), { rootMargin: '100% 0px' });
-  document.querySelectorAll('.ph img[loading="lazy"]').forEach(img => early.observe(img));
-}
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { near.unobserve(e.target); ready(e.target, () => sharpen(e.target)); }
+  }), { rootMargin: '50% 0px' });
+  imgs.forEach(img => near.observe(img));
+} else imgs.forEach(img => ready(img, () => sharpen(img)));
 
 const lb = $('lb'), lbimg = $('lbimg');
 let idx = 0, opener = null;
