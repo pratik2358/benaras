@@ -81,6 +81,12 @@
   .end { text-align:center; padding:var(--break) var(--pad) 0; }
   .statement { max-width:31em; margin:0 auto clamp(40px,7vh,72px); font:300 clamp(18px,1.45vw,21px)/1.6 var(--serif); color:var(--soft); text-align:left; }
   .end .statement p { font:inherit; color:inherit; }
+  .about { display:flex; align-items:center; gap:clamp(32px,5vw,80px); max-width:1040px; margin:0 auto clamp(56px,9vh,100px); text-align:left; }
+  .about .me { flex:0 0 40%; margin:0; aspect-ratio:var(--a); background:var(--c); }
+  .about .me img { display:block; width:100%; height:100%; }
+  .about .txt { flex:1; min-width:0; }
+  .about .statement { margin:0 0 1.3em; }
+  .end .bio p { font:300 clamp(15px,1.1vw,17px)/1.65 var(--sans); color:var(--soft); font-style:normal; max-width:31em; letter-spacing:.01em; }
   .contact { margin-top:22px; display:flex; justify-content:center; gap:26px; }
   .contact a { border-bottom:1px solid transparent; padding-bottom:3px; transition:color .3s, border-color .3s; }
   .contact a:hover { color:var(--ink); border-color:var(--faint); }
@@ -98,6 +104,8 @@
     .left .ph, .right .ph, .left.tall .ph, .right.tall .ph { width:100%; margin:0; }
     .portrait .ph, .left.tall .ph, .right.tall .ph { width:min(100%, calc(var(--h) * var(--a))); margin:0 auto; }
     .asym .ph:last-child { width:72%; align-self:flex-end; }
+    .about { flex-direction:column; align-items:stretch; }
+    .about .me { flex:none; width:80%; margin:0 auto; }
     .pair { max-width:none; }
     .pair .ph { flex:none; width:100%; }
     .pair.tall { flex-direction:row; }
@@ -143,7 +151,13 @@
 </main>
 
 <section class="end">
-  <div class="statement"><!--STATEMENT--></div>
+  <div class="about">
+    <!--SELF-->
+    <div class="txt">
+      <div class="statement"><!--STATEMENT--></div>
+      <div class="bio"><!--ABOUT--></div>
+    </div>
+  </div>
   <p>Benaras, December 2026</p>
   <p class="by">Pratik Karmakar</p>
 <!--CONTACT-->

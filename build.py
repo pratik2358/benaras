@@ -9,6 +9,7 @@ strips metadata (incl. GPS), and writes photos.json. Already-built images are sk
 import json, os, sys
 from pathlib import Path
 from PIL import Image, ImageOps
+from html import escape
 
 ROOT = Path(__file__).resolve().parent
 SRCS = [ROOT.parent / "site_photos", ROOT.parent / "exports"]
@@ -77,6 +78,25 @@ def sizes_for(lay, items, i, hero):
     mobile = "92vw" if not (lay == "pair" and tall) else f"{92 * a / sa:.0f}vw"
     return f"(max-width:760px) {mobile}, {w}"
 
+def build_self(alt):
+    """site_photos/self.jpg -> about/self.jpg (1400px) + about/self_s.jpg (800px)."""
+    src = next((p for p in (ROOT.parent / "site_photos").glob("*") if p.stem.lower() == "self"), None)
+    if not src: return ""
+    out = ROOT / "about"; out.mkdir(exist_ok=True)
+    big, small = out / "self.jpg", out / "self_s.jpg"
+    if not (big.exists() and big.stat().st_mtime >= src.stat().st_mtime):
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            for f, px in ((big, 1400), (small, 800)):
+                c = im.copy(); c.thumbnail((px, px), Image.LANCZOS)
+                c.save(f, "JPEG", quality=82, optimize=True, progressive=True)
+    w, h = Image.open(big).size
+    sw = Image.open(small).size[0]
+    tone = "#%02x%02x%02x" % tuple(int(v * .55) for v in Image.open(small).resize((1, 1)).getpixel((0, 0)))
+    return (f'<figure class="me" style="--a:{w/h:.4f};--c:{tone}">'
+            f'<img src="about/self_s.jpg" srcset="about/self_s.jpg {sw}w, about/self.jpg {w}w" '
+            f'sizes="(max-width:760px) 80vw, 420px" width="{w}" height="{h}" alt="{escape(alt)}" loading="lazy" decoding="async"></figure>')
+
 def render_selected(grouped):
     """Write index.html (Selected Work) from selected.html + selected.json, reusing photos/ and thumbs/."""
     from html import escape
@@ -121,6 +141,8 @@ def render_selected(grouped):
     page = (ROOT / "selected.html").read_text()
     page = page.replace("<!--ESSAY-->", "\n".join(rows)).replace("<!--PRELOAD-->", preload)
     page = page.replace("<!--STATEMENT-->", "".join(f"<p>{escape(x)}</p>" for x in cfg.get("statement", [])))
+    page = page.replace("<!--ABOUT-->", "".join(f"<p>{escape(x)}</p>" for x in cfg.get("about", [])))
+    page = page.replace("<!--SELF-->", build_self(cfg.get("self_alt", "Pratik Karmakar")))
     c = cfg.get("contact", {})
     links = []
     if c.get("email"): links.append(f'<a class="label" href="mailto:{escape(c["email"])}">Email</a>')
@@ -145,6 +167,7 @@ def main():
         if not d.is_dir(): continue
         for p in d.iterdir():
             if p.suffix.lower() not in (".jpg", ".jpeg") or p.name in excl: continue
+            if p.stem.lower() == "self": continue  # portrait for the About block, not the archive
             if d.name == "exports" and p.stem.lower() + ".jpg" not in published: continue
             picked.setdefault(p.stem.lower(), p)
     srcs = sorted(picked.values(), key=lambda p: p.name.lower())
