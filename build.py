@@ -58,6 +58,53 @@ def group(photos):
         secs[-1]["items"] += rest
     return {"sections": [s for s in secs if s["items"]]}
 
+SIZES = {"full": "(max-width:760px) 92vw, 90vw", "wide": "(max-width:760px) 92vw, 90vw",
+         "left": "(max-width:760px) 92vw, 62vw", "right": "(max-width:760px) 92vw, 62vw",
+         "portrait": "(max-width:760px) 92vw, 50vw", "pair": "(max-width:760px) 92vw, 46vw",
+         "asym": "(max-width:760px) 92vw, 58vw"}
+
+def render_selected(grouped):
+    """Write index.html (Selected Work) from selected.html + selected.json, reusing photos/ and thumbs/."""
+    from html import escape
+    cfg = json.loads((ROOT / "selected.json").read_text())
+    arch, n = {}, 0
+    for sec in grouped["sections"]:
+        for e in sec["items"]:
+            n += 1; arch[e["f"]] = dict(e, n=n, sec=sec["title"])
+    rows, data, k = [], [], 0
+    for row in cfg["rows"]:
+        items = [arch.get(x.lower() + ".jpg") for x in row["photos"]]
+        missing = [x for x, e in zip(row["photos"], items) if e is None]
+        if missing: print("selected.json: not on the site, skipped:", ", ".join(missing))
+        items = [e for e in items if e]
+        if not items: continue
+        lay = row["layout"]
+        tall = all(e["h"] > e["w"] for e in items)
+        cls = ["row", lay] + (["tall"] if tall and lay in ("left", "right", "pair") else []) + (["break"] if row.get("gap") == "break" else [])
+        style = f' style="--sa:{sum(e["w"] / e["h"] for e in items):.4f}"' if lay == "pair" else ""
+        html = [f'<div class="{" ".join(cls)}"{style}>']
+        for e in items:
+            stem = e["f"][:-4].upper()
+            alt = cfg.get("alt", {}).get(stem, f"Benaras, {e['sec']}")
+            tw, th = Image.open(THUMB / e["f"]).size
+            first = k == 0
+            load = 'fetchpriority="high"' if first else 'loading="lazy"'
+            html.append(f'  <a class="ph" href="photos/{e["f"]}" data-i="{k}" style="--a:{e["w"] / e["h"]:.4f}" aria-label="View larger: {escape(alt)}">'
+                        f'<img src="thumbs/{e["f"]}" srcset="thumbs/{e["f"]} {tw}w, photos/{e["f"]} {e["w"]}w" sizes="{SIZES[lay]}" '
+                        f'width="{e["w"]}" height="{e["h"]}" alt="{escape(alt)}" {load} decoding="async"></a>')
+            data.append({"f": e["f"], "x": e["x"], "n": e["n"], "sec": e["sec"], "alt": alt})
+            if first:
+                preload = (f'<link rel="preload" as="image" href="photos/{e["f"]}" imagesrcset="thumbs/{e["f"]} {tw}w, photos/{e["f"]} {e["w"]}w" '
+                           f'imagesizes="{SIZES[lay]}" fetchpriority="high">')
+            k += 1
+        html.append("</div>")
+        rows.append("\n".join(html))
+    page = (ROOT / "selected.html").read_text()
+    page = page.replace("<!--ESSAY-->", "\n".join(rows)).replace("<!--PRELOAD-->", preload)
+    page = page.replace("<!--DATA-->", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    (ROOT / "index.html").write_text(page)
+    print(f"Selected Work: {k} photographs")
+
 def main():
     excl = {l.strip() for l in (ROOT / "exclude.txt").read_text().splitlines()
             if l.strip() and not l.startswith("#")}
@@ -92,8 +139,10 @@ def main():
     for d in (FULL, THUMB):  # drop images whose source was removed or excluded
         for q in d.glob("*.jpg"):
             if q.name not in keep: q.unlink(); print("removed", q.name)
-    (ROOT / "photos.json").write_text(json.dumps(group(out), separators=(",", ":")))
+    grouped = group(out)
+    (ROOT / "photos.json").write_text(json.dumps(grouped, separators=(",", ":")))
     print(f"{len(out)} photos")
+    render_selected(grouped)
 
 if __name__ == "__main__":
     main()

@@ -1,16 +1,23 @@
 # Benaras
 
-Photo gallery. Live via GitHub Pages.
+Photographs by Pratik Karmakar. Live via GitHub Pages.
+
+- `/` — **Selected Work**: a curated sequence (`index.html`, generated).
+- `/archive/` — **Full Archive**: every photograph in six chapters (`archive/index.html`).
+
+Both pages use the same images in `photos/` (2400px) and `thumbs/` (900px).
 
 ## Adding photos
 
-1. Copy the photos you want on the site into `../site_photos/`. (New files in `../exports/` are not published on their own.)
-2. `python3 build.py` — resizes into `photos/` + `thumbs/`, strips metadata (incl. GPS), rewrites `photos.json`.
+1. Copy photos into `../site_photos/`.
+2. `python3 build.py` — resizes into `photos/` + `thumbs/`, strips metadata (incl. GPS),
+   rewrites `photos.json` (archive) and `index.html` (Selected Work).
 3. Commit and push.
 
 To hide a photo, add its filename to `exclude.txt` and rebuild.
 
-## Sections
+## Editing
 
-`sections.json` sets the sections, their order, and which photos sit in each. Photos listed under
-`features` are shown full width. New photos not listed there go to the end of the last section.
+- `sections.json` — archive chapters, order, and full-width features.
+- `selected.json` — Selected Work sequence and layout of each row, plus alt text.
+- `selected.html` — Selected Work template. Edit this, not `index.html`.

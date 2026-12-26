@@ -1,0 +1,184 @@
+{
+  "_help": "Selected Work, in order. Each row is a layout: full (large, centred), wide (full width of the page), left / right (single photo set off to one side), portrait (single portrait, centred), pair (side by side, equal height), asym (large photo and a smaller one, offset). 'gap': 'break' adds extra space before a row, to mark a change of movement. Photos are filenames without .jpg. Run build.py after editing.",
+  "rows": [
+    {
+      "layout": "full",
+      "photos": [
+        "DSCF7042_1"
+      ]
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF7140_1"
+      ]
+    },
+    {
+      "layout": "pair",
+      "photos": [
+        "DSCF7383_1",
+        "DSCF7602_1"
+      ]
+    },
+    {
+      "layout": "right",
+      "photos": [
+        "DSCF7246_1"
+      ]
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF7352_1"
+      ]
+    },
+    {
+      "layout": "left",
+      "photos": [
+        "DSCF7550_1"
+      ]
+    },
+    {
+      "layout": "asym",
+      "photos": [
+        "DSCF7189_1",
+        "DSCF7758_1"
+      ],
+      "gap": "break"
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF8335_1"
+      ]
+    },
+    {
+      "layout": "right",
+      "photos": [
+        "DSCF8370_1"
+      ]
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF7808_1"
+      ]
+    },
+    {
+      "layout": "pair",
+      "photos": [
+        "DSCF7553_1",
+        "DSCF7527_1"
+      ]
+    },
+    {
+      "layout": "left",
+      "photos": [
+        "DSCF7871_1"
+      ],
+      "gap": "break"
+    },
+    {
+      "layout": "portrait",
+      "photos": [
+        "DSCF8162_1"
+      ]
+    },
+    {
+      "layout": "pair",
+      "photos": [
+        "DSCF8085_1",
+        "DSCF8076_1"
+      ]
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF8239_1"
+      ]
+    },
+    {
+      "layout": "pair",
+      "photos": [
+        "DSCF8241_1",
+        "DSCF7974_1"
+      ]
+    },
+    {
+      "layout": "portrait",
+      "photos": [
+        "DSCF7644_1"
+      ],
+      "gap": "break"
+    },
+    {
+      "layout": "right",
+      "photos": [
+        "DSCF7663_1"
+      ]
+    },
+    {
+      "layout": "portrait",
+      "photos": [
+        "DSCF7710_1"
+      ]
+    },
+    {
+      "layout": "wide",
+      "photos": [
+        "DSCF7431_1"
+      ]
+    },
+    {
+      "layout": "pair",
+      "photos": [
+        "DSCF8302_1",
+        "DSCF8316_1"
+      ]
+    },
+    {
+      "layout": "left",
+      "photos": [
+        "DSCF8308_1"
+      ]
+    },
+    {
+      "layout": "full",
+      "photos": [
+        "DSCF8320_1"
+      ],
+      "gap": "break"
+    }
+  ],
+  "alt": {
+    "DSCF7042_1": "Boats moored along the ghats in morning haze, seen from above",
+    "DSCF7140_1": "A painted face of a sadhu on a ghat wall, pigeons and boats on the river beyond",
+    "DSCF7383_1": "A sadhu in orange climbs the ghat steps beneath a painted wall",
+    "DSCF7602_1": "A man with a walking stick crosses the ghat as bathers pray at the water",
+    "DSCF7246_1": "A man stands on a teal boat in the fog, the city behind",
+    "DSCF7352_1": "Gulls circle a crowded boat on grey water",
+    "DSCF7550_1": "A boat moored below an old stone wall, seen from above",
+    "DSCF7189_1": "A woman wrapped in red in a lane; a man leans out of a shop doorway behind her",
+    "DSCF7758_1": "A man sits beneath hanging copper plates in a narrow lane",
+    "DSCF8335_1": "A figure in white crosses a courtyard of light and shadow",
+    "DSCF8370_1": "Young monks in maroon robes against a red wall",
+    "DSCF7808_1": "A cook stirs a large pan over open fire",
+    "DSCF7553_1": "Carved arches and shuttered windows of an old haveli",
+    "DSCF7527_1": "An ornate balcony with patterned light falling inside",
+    "DSCF7871_1": "Brass aarti lamps laid out above moored boats",
+    "DSCF8162_1": "A priest raises smoking incense during the Ganga Aarti",
+    "DSCF8085_1": "Devotees hold lamps at the river's edge at night",
+    "DSCF8076_1": "Marigold garlands float on the water before a priest and the crowd",
+    "DSCF8239_1": "A girl carries a basket of lit lamps through the crowd",
+    "DSCF8241_1": "A woman leans from a boat to set a lamp on the water",
+    "DSCF7974_1": "A single lamp of marigolds floats on dark water",
+    "DSCF7644_1": "A lit riverboat beneath the moon",
+    "DSCF7663_1": "A boat lit by strip lights on a dark bank",
+    "DSCF7710_1": "A sadhu with an ash-covered face in green light",
+    "DSCF7431_1": "A cow in a wet lane at night under a single streetlight",
+    "DSCF8302_1": "A young man in a shop of sitars, seen through a doorway",
+    "DSCF8316_1": "An old man at work in a cluttered teal workshop",
+    "DSCF8308_1": "A man and a woman talking in a lit café window",
+    "DSCF8320_1": "A woman walks down a lit lane past a man resting on a bench"
+  }
+}
